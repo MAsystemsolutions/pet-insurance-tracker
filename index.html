@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Clinic claims desk</title>
+<meta name="description" content="Demo pet insurance claims tracker for veterinary clinics, using sample records.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1712);--ink:light-dark(#241c15,#f7efe2);--soft:light-dark(#665a4e,#bfb2a0);--line:light-dark(#e4dcd0,#40372b);--band:light-dark(#ffd35c,#5a450d);--tile:light-dark(#ffe9ad,#8a7434);--paw:light-dark(#f7c23c,#6d5514);--pick:light-dark(#fff3cf,#352a12);--red:light-dark(#c2321f,#ff8f7c);--btn:light-dark(#241c15,#f7efe2);--btnt:light-dark(#fff,#1b1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,button,.row b{font-family:Fredoka,Nunito,system-ui,sans-serif}svg{display:block}.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:8px 16px}button{border-radius:99px}
+button{cursor:pointer;font-weight:500}.go{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);position:relative;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;position:relative}
+.hi{padding-block:34px 30px}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:600}#sum{margin:10px 0 18px;max-width:46ch;font-size:17px}
+#pals{display:flex;align-items:end}#pals svg{width:clamp(120px,19vw,210px);height:auto}#pals svg+svg{margin-inline-start:-14px}
+.pw{position:absolute;fill:var(--paw);width:54px}
+@media(max-width:680px){.top{grid-template-columns:minmax(0,1fr)}.hi{padding-block:26px 0}#pals{justify-content:center}}
+</style>
+<header><svg class="pw" style="left:44%;top:14px;rotate:18deg" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg><svg class="pw" style="left:53%;top:74px;rotate:32deg" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg><svg class="pw" style="left:49%;top:148px;rotate:12deg" viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="paw"><ellipse cx="5" cy="11" rx="2.3" ry="3"/><ellipse cx="9.6" cy="6.4" rx="2.4" ry="3.2"/><ellipse cx="14.8" cy="6.4" rx="2.4" ry="3.2"/><ellipse cx="19.2" cy="11" rx="2.3" ry="3"/><path d="M12.1 11.2c3 0 6 3.7 6 6.400 0 2.300-1.700 3.200-3.300 2.900-1-.2-1.700-.5-2.700-.5s-1.700.3-2.700.5c-1.600.3-3.300-.6-3.300-2.900 0-2.700 3-6.400 6-6.400z"/></g></defs></svg>
+<div class="in top"><div class="hi"><h1>Clinic claims desk</h1><p id="sum"></p>
+<button class="go" id="add">Add a claim</button></div><div id="pals" aria-hidden="true"></div></div></header>
+<style>
+#form{padding-block:24px;border-bottom:2px solid var(--line);display:grid;gap:18px;scroll-margin-top:8px}
+#form h2{font-size:28px;font-weight:600}.mk{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:center}.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+#pv{text-align:center}#pv .pic{width:200px;max-width:100%;margin:0 auto 8px}#pv p{font-size:15px}select,.f input{width:100%}select:disabled{opacity:.5}
+@media(max-width:680px){.mk{grid-template-columns:minmax(0,1fr);gap:14px}#pv .pic{width:150px}.gr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label.f{display:grid;gap:4px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px}.bar input{flex:1 1 200px}.bar button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+#list{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:start;border:0;border-radius:18px;padding:12px;font-weight:400;font-family:inherit}
+.row .pic{grid-row:span 2}.pic{display:block;background:var(--tile);border-radius:30%;padding:4px 0}.pic svg{width:92%;margin:auto}.row>:nth-child(3),.row>:nth-child(5){text-align:end}.row:hover{background:var(--pick)}
+.row[aria-current=true]{background:var(--pick)}.row b{font-weight:500;font-size:19px}.row small,.mut{color:var(--soft);font-size:14px}.late{color:var(--red)!important;font-weight:500}
+#one{border:2px solid var(--line);border-radius:26px;padding:clamp(16px,3vw,26px);display:grid;gap:18px;scroll-margin-top:12px}
+#one h2{font-size:34px;line-height:1.1;font-weight:600}#one h3{font-size:18px;font-weight:500;margin-bottom:6px}
+.who{display:flex;gap:16px;align-items:center}.who .pic{width:112px;flex:none}
+.trail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:0;text-align:center;font-size:14px;color:var(--soft)}
+.trail li{position:relative}.trail svg{width:34px;margin:auto;fill:var(--line);position:relative}.trail .on{color:var(--ink);font-weight:700}.trail .on svg{fill:var(--red)}
+.trail li+li::before{content:"";position:absolute;top:17px;left:calc(-50% + 26px);right:calc(50% + 26px);border-top:4px dotted var(--line)}.trail .on+.on::before{border-color:var(--red)}
+.next{background:var(--pick);border-radius:16px;padding:12px 14px}
+.ck{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.ck input{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.act{display:flex;flex-wrap:wrap;gap:8px}textarea{width:100%;resize:vertical;min-height:80px}#msg{white-space:pre-wrap;border-inline-start:0;background:var(--pick);border-radius:20px 20px 20px 4px;padding:16px;margin-bottom:10px;overflow-wrap:anywhere}
+footer{padding-block:28px 40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#toast{min-height:24px;font-size:14px;color:var(--soft)}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<form id="form" hidden><h2 id="ft">Add a claim</h2>
+<div class="mk"><div id="pv" aria-live="polite"></div><div class="gr">
+<label class="f">Pet name<input id="n-pet" required maxlength="40"></label>
+<label class="f">Type of pet<select id="n-kind"></select></label>
+<label class="f">Breed<select id="n-breed"></select></label>
+<label class="f">Main color<select id="n-c1"></select></label>
+<label class="f">Second color<select id="n-c2"></select></label>
+<label class="f">Markings<select id="n-mark"></select></label>
+<label class="f">Eye color<select id="n-eye"></select></label></div></div>
+<div class="gr">
+<label class="f">Owner<input id="n-owner" required maxlength="60"></label>
+<label class="f">Insurer<input id="n-ins" required maxlength="60"></label>
+<label class="f">Visit reason<input id="n-why" required maxlength="80"></label>
+<label class="f">Invoice total ($)<input id="n-amt" type="number" min="0" step="0.01" required></label></div>
+<div class="act"><button class="go" id="sv">Save claim</button><button type="button" id="cancel">Cancel</button></div>
+</form>
+<div class="bar"><input id="q" type="search" aria-label="Search claims" placeholder="Find a pet, owner or insurer"><span id="tabs" class="act"></span></div>
+<main><div id="list"></div><section id="one" aria-live="off"></section></main>
+<footer><p class="mut">Demo with made-up pets, owners and insurers. Please don't enter real client details.</p><span id="toast" role="status"></span><span class="act"><button id="week">Copy weekly summary</button><button id="undo" disabled>Undo</button><button id="reset">Reset demo</button></span></footer>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DOCS=['Signed claim form','Itemized invoice','Medical notes','Proof of payment'],KEY='claims-desk-1';
+const iso=d=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()+d);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const mk=(id,pet,owner,ins,why,amt,docs,stage,due,note)=>({id,pet,owner,ins,why,amt,docs,stage,due:iso(due),note});
+const COL={Black:'#35313a',White:'#fbf8f2',Cream:'#f1dfbd',Golden:'#e2a850',Tan:'#c9965c',Brown:'#8f5a33',Chocolate:'#5a3826',Ginger:'#e58a3c',Red:'#cf3f34',Gray:'#93909a','Blue gray':'#6f8296',Silver:'#c9ccd2',Yellow:'#f6cf3f',Green:'#6bb34a','Dark green':'#3f7347',Blue:'#3f8fd6',Pink:'#efb9b1'};
+const FUR=['Black','White','Cream','Golden','Tan','Brown','Chocolate','Ginger','Gray','Blue gray','Silver'],ALL=Object.keys(COL);
+const EYES={Brown:'#9a6230',Blue:'#5fb0e8',Green:'#7fb552',Amber:'#e0a02e',Red:'#c2453a'};
+const MARK={solid:'Solid color',two:'Colored muzzle',blaze:'Stripe down the face',open:'Colored eye area',mask:'Mask and colored ears',points:'Eyebrow dots',stripes:'Stripes',spots:'Spots',patches:'Patches',cheeks:'Cheek patches',face:'Colored face'};
+const FM=['solid','two','blaze','open','mask','points','stripes','spots','patches'],RM=['solid','stripes','spots'];
+// breed: [name, shape traits, main color, second color, marking, eyes]
+const PETS={
+dog:{n:'Dog',cols:FUR,marks:FM,b:[['Mixed breed','floppy','Tan','White','two','Brown'],['Beagle','long','Brown','White','blaze','Brown'],['Bernese Mountain Dog','floppy fluff','Black','White','blaze','Brown'],['Border Collie','button fluff','Black','White','blaze','Brown'],['Boxer','floppy short','Tan','Black','mask','Brown'],['Bulldog','rose short wrinkle wide','White','Tan','patches','Brown'],['Chihuahua','bat small','Tan','Cream','two','Brown'],['Cocker Spaniel','long curlear','Golden','Cream','solid','Brown'],['Corgi','prick big','Ginger','White','blaze','Brown'],['Dachshund','long narrow','Chocolate','Tan','points','Brown'],['Dalmatian','floppy','White','Black','spots','Brown'],['Doberman','prick narrow','Black','Tan','points','Brown'],['French Bulldog','bat short wrinkle','Gray','White','solid','Brown'],['German Shepherd','prick','Tan','Black','mask','Brown'],['Golden Retriever','floppy fluff','Golden','Cream','two','Brown'],['Great Dane','floppy narrow','Blue gray','White','solid','Amber'],['Husky','prick fluff','Gray','White','open','Blue'],['Jack Russell Terrier','button','White','Brown','patches','Brown'],['Labrador Retriever','floppy','Cream','Cream','solid','Brown'],['Maltese','floppy drape','White','White','solid','Brown'],['Pit Bull','rose wide','Gray','White','blaze','Amber'],['Pomeranian','prick small fluff','Ginger','Cream','two','Brown'],['Poodle','curlear curl','White','White','solid','Brown'],['Pug','button short wrinkle','Cream','Black','mask','Brown'],['Rottweiler','floppy wide','Black','Tan','points','Brown'],['Schnauzer','button beard','Gray','White','two','Brown'],['Shih Tzu','floppy drape short','White','Brown','patches','Brown'],['Yorkshire Terrier','prick drape small','Tan','Blue gray','solid','Brown']]},
+cat:{n:'Cat',cols:FUR,marks:FM,b:[['Domestic Shorthair','','Gray','Black','stripes','Green'],['Domestic Longhair','fluff','Ginger','White','stripes','Green'],['Bengal','','Golden','Chocolate','spots','Green'],['Birman','fluff','Cream','Chocolate','mask','Blue'],['British Shorthair','wide','Blue gray','Blue gray','solid','Amber'],['Calico','','White','Ginger','patches','Green'],['Maine Coon','fluff tuft','Brown','Chocolate','stripes','Amber'],['Persian','fluff flat','White','White','solid','Amber'],['Ragdoll','fluff','White','Gray','mask','Blue'],['Russian Blue','','Blue gray','Blue gray','solid','Green'],['Scottish Fold','fold wide','Gray','Black','stripes','Amber'],['Siamese','big','Cream','Chocolate','mask','Blue'],['Sphynx','big bald','Cream','Cream','solid','Blue'],['Tuxedo','','Black','White','blaze','Green']]},
+rabbit:{n:'Rabbit',cols:FUR,marks:FM,b:[['Mixed breed','','Brown','White','two','Brown'],['Dutch','','Black','White','blaze','Brown'],['Flemish Giant','tall','Gray','White','solid','Brown'],['Holland Lop','lop','Golden','White','two','Brown'],['Lionhead','fluff','Cream','White','solid','Brown'],['Netherland Dwarf','tiny','Gray','White','two','Brown'],['New Zealand White','tall','White','White','solid','Red'],['Rex','','Chocolate','Chocolate','solid','Brown']]},
+guinea:{n:'Guinea pig',cols:FUR,marks:FM,b:[['American','','Brown','White','blaze','Brown'],['Abyssinian','rosette','Ginger','White','patches','Brown'],['Peruvian','drape','White','Brown','patches','Brown'],['Teddy','curl','Tan','White','two','Brown']]},
+hamster:{n:'Hamster',cols:FUR,marks:FM,b:[['Syrian','','Golden','White','two','Brown'],['Roborovski','small','Tan','White','open','Brown'],['Winter White','small','Gray','White','two','Brown'],['Chinese','narrow','Brown','White','stripes','Brown']]},
+bird:{n:'Bird',cols:ALL,marks:['solid','face','cheeks','stripes'],b:[['Budgie','yb','Green','Yellow','face','Brown'],['African Grey','bb','Gray','White','open','Amber'],['Amazon Parrot','','Green','Yellow','face','Amber'],['Canary','tiny','Yellow','Yellow','solid','Brown'],['Cockatiel','crest gb','Yellow','Ginger','cheeks','Brown'],['Cockatoo','crest bb','White','Yellow','solid','Brown'],['Lovebird','','Green','Ginger','face','Brown'],['Macaw','bb white','Red','Blue','solid','Amber']]},
+turtle:{n:'Turtle or tortoise',cols:ALL,marks:RM,b:[['Red-Eared Slider','red','Green','Dark green','stripes','Green'],['Box Turtle','','Brown','Golden','spots','Red'],['Russian Tortoise','','Tan','Brown','solid','Brown'],['Sulcata Tortoise','','Cream','Tan','solid','Brown']]},
+lizard:{n:'Lizard',cols:ALL,marks:RM,b:[['Bearded Dragon','spike','Golden','Brown','stripes','Amber'],['Crested Gecko','lash','Ginger','Cream','spots','Amber'],['Iguana','comb','Green','Dark green','stripes','Amber'],['Leopard Gecko','wide','Yellow','Black','spots','Amber']]}};
+PETS.bird.marks.splice(1,0,'open');
+const LK=['kind','breed','c1','c2','mark','eye'],base=(k,n)=>{const b=PETS[k].b.find(b=>b[0]==n)||PETS[k].b[0];return{kind:k,breed:b[0],c1:b[2],c2:b[3],mark:b[4],eye:b[5]}};
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const lum=h=>(parseInt(h.substr(1,2),16)*3+parseInt(h.substr(3,2),16)*6+parseInt(h.substr(5,2),16))/2550;
+let clipN=0;
+function pet(l,yay,tag){
+ const def=PETS[l.kind]?l:base('dog'),K=def.kind,br=PETS[K].b.find(b=>b[0]==def.breed)||PETS[K].b[0],has=t=>br[1].split(' ').includes(t);
+ const a=COL[def.c1]||COL.Tan,b=COL[def.c2]||COL.White,m=def.mark,iris=EYES[def.eye]||EYES.Brown,dk='#1f1712',edge=mix(a,'#3a2415',.28),id='pc'+(++clipN);
+ const E=(x,y,rx,ry,f,o='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${o}/>`,P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`,Ln=(d,c,w=1.6)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const both=s=>s+`<g transform="matrix(-1 0 0 1 64 0)">${s}</g>`,st=`stroke="${edge}" stroke-width="1"`;
+ const puffs=(cx,cy,rx,ry,n,r,f,from=0,to=6.283)=>{let s='';for(let i=0;i<n;i++){const t=from+(to-from)*i/(n-(to-from<6.28?1:0));s+=E((cx+rx*Math.cos(t)).toFixed(1),(cy+ry*Math.sin(t)).toFixed(1),r,r,f,st)}return s};
+ const eyes=(x=9,y=33,r=3.5)=>[32-x,32+x].map(c=>E(c,y,r,r,iris,`stroke="${dk}" stroke-width="1"`)+E(c,y,r*.62,r*.72,'#120d0a')+E(c+1,y-1.1,1,1,'#fff')).join('');
+ const earC=m=='mask'||m=='spots'?b:mix(a,'#3a2415',.13),low=(m=='two'||m=='blaze'||m=='open'||m=='points'||m=='mask')?b:mix(a,'#ffffff',.45),line=lum(low)<.35?'#d9c5b8':dk;
+ let cx=32,cy=35,rx=20,ry=20,back='',front='',mz='';
+ if(has('wide')){rx=23}if(has('narrow')){rx=17}if(has('small')){rx-=1.5;ry-=1.5}
+ const fur=()=>{const top=cy-ry;return({
+  two:E(cx,cy+ry*.75,rx*.8,ry*.6,b),blaze:P(`M32 ${top-2}q5 0 4.500 14t9 16l-2 24H20l-2-24q8.500-2 9-16t5-14`,b),
+  open:E(32-9,cy,10,10,b)+E(32+9,cy,10,10,b)+E(32,cy+ry*.7,rx*.9,ry*.6,b),mask:E(32,cy+7,rx*.72,ry*.75,b),
+  points:E(24,cy-9,3,2.200,b)+E(40,cy-9,3,2.200,b)+E(32,cy+ry*.6,rx*.7,ry*.45,b),
+  stripes:Ln(`M32 ${top}v9M26 ${top+1}v7M38 ${top+1}v7`,b,2.8)+both(Ln(`M${32-rx} ${cy-1}h6M${32-rx} ${cy+5}h7`,b,2.4)),
+  spots:[[22,20,2.6],[33,19,2],[43,22,2.8],[15,33,2.2],[50,34,2.4],[17,45,2.6],[47,46,2],[28,25,1.6],[38,27,1.5],[24,52,1.8]].map(q=>E(q[0],q[1],q[2],q[2]*.9,b)).join(''),
+  patches:E(43,cy-6,11,13,b)+E(17,cy+12,7,8,b)})[m]||''};
+ const muzzle=(y,w,h,nose)=>{let s=E(32,y,w,h,low);if(yay)s+=P(`M28.500 ${y+3}h7v4a3.500 3.500 0 0 1-7 0z`,'#f0788a');return s+Ln(`M26 ${y+1}q3 3.500 6 0q3 3.500 6 0`,line)+nose};
+ const whisk=(y,c=lum(a)<.4?'#e8dfd6':mix(a,'#2a1a10',.5))=>both(Ln(`M20 ${y}L8 ${y-2}M20 ${y+3}L8 ${y+5}`,c,1.1));
+ if(K=='dog'){
+  const sh=has('short'),my=sh?44:has('narrow')?45:44;
+  const nose=E(32,sh?39.5:39,4.4,3.1,'#1a1311',lum(low)<.35?'stroke="#8d7a70" stroke-width=".8"':'')+E(30.8,(sh?39.5:39)-1,1.1,.7,'#8d8480');
+  if(has('fluff'))back+=puffs(32,38,rx+2,18,16,6,mix(a,'#ffffff',.12));
+  if(has('drape'))back+=P(`M10 32Q6 52 11 62H53Q58 52 54 32z`,m=='solid'&&b!=a?b:mix(a,'#ffffff',.1),st);
+  if(has('prick'))back+=both(P(has('big')?'M9 32 9 3Q22 6 31 18z':has('small')?'M14 26 15 11 27 18z':'M12 30 13 5Q23 9 30 18z',earC,st)+P(has('small')?'M17 21 17.500 15 23 18z':'M15.500 22 16 11Q21 14 24 18z','#eab0a4'));
+  if(has('bat'))back+=both(P('M11 30C5 13 8 4 14 4c8 1 13 8 15 15z',earC,st)+P('M14 24C10 14 11 9 14.500 9c4 1 7 6 9 10z','#eab0a4'));
+  if(has('floppy'))front+=both(P('M18 16C7 14 4 27 7 40c1.500 6 9 5 10-2 .8-6 3-15 5-19z',earC,st));
+  if(has('long')&&!has('curlear'))front+=both(P('M18 17C7 16 3 32 5 48c1 8 11 8 12-1 .6-8 2-20 5-27z',earC,st));
+  if(has('button'))front+=both(P('M13 15 28 14Q24 28 16 29 11 24 13 15z',earC,st));
+  if(has('rose'))front+=both(P('M17 18C9 13 5 17 6 25c5 2 9 0 14-5z',earC,st));
+  if(has('curlear'))front+=both(E(11,29,6,6,earC,st)+E(9,37,6.500,6.500,earC,st)+E(10,46,6.500,6.500,earC,st));
+  if(has('curl'))front+=puffs(32,18,11,6,8,6,a)+E(32,17,10,7,a);
+  mz=muzzle(my,sh?14:has('narrow')?9:12,sh?8:9,nose);
+  if(has('wrinkle'))mz+=Ln('M27 24q5-3 10 0M28.500 28q3.500-2 7 0',mix(a,'#2a1a10',.45),1.4)+both(Ln('M19 41q-2 4 0 7',mix(a,'#2a1a10',.4),1.3));
+  if(has('beard'))mz=P('M18 42Q20 60 32 63 44 60 46 42 32 34 18 42z',b,st)+mz+both(Ln('M18 27l9 1',b,4));
+  if(has('drape'))front+=both(Ln('M31 16Q18 20 15 36',mix(a,'#2a1a10',.2),1.4));
+ }
+ if(K=='cat'){
+  if(has('fluff'))back+=puffs(32,41,21,15,14,6,mix(a,'#ffffff',.14));
+  rx+=1.5;ry=19;cy=36;
+  back+=has('fold')?'':both(P(has('big')?'M7 34 5 4 29 18z':'M11 32 12 7 29 18z',earC,st)+P(has('big')?'M11 24 10 11 21 18z':'M15 22 15.500 13 23 18z','#f0a8a4')+(has('tuft')?Ln('M12 8l-2-6M13 8l1-6',earC,1.8):''));
+  if(has('fold'))front+=both(P('M13 22Q13 14 20 14 27 16 27 20 20 20 17 27z',earC,st));
+  const y=has('flat')?41:44;mz=muzzle(y,10,7,P(`M29 ${y-5}h6l-3 3.500z`,lum(low)<.35?'#8a5a5a':'#d8586b'));
+  if(has('bald'))mz+=Ln('M26 22q6-3 12 0M27 26q5-2 10 0',mix(a,'#7a3a2a',.35),1.3);else mz+=whisk(y-2);
+ }
+ if(K=='rabbit'){
+  cy=42;rx=17.5;ry=16.5;const inn='#f2b5ae';
+  if(has('fluff'))back+=puffs(32,42,19,16,15,6,mix(a,'#ffffff',.2));
+  if(has('lop'))front+=both(P('M22 27C10 24 4 34 6 50c1 9 11 9 12 0 .5-8 2-15 7-20z',earC,st));
+  else back+=both(P(has('tiny')?'M20 30C15 16 17 10 21 10s8 7 8 18z':has('tall')?'M19 32C9 10 12 0 17 0s11 12 12 30z':'M20 32C12 12 15 3 19 3s10 10 10 27z',earC,st)+P(has('tiny')?'M21.500 27C19 18 20 14 21.500 14s4 5 4.500 12z':'M20.500 28C15 12 16.500 7 18.800 7s6 9 6.700 20z',inn));
+  mz=muzzle(49,8.5,6,P('M29.500 44.500h5l-2.500 3z','#d8586b'))+(yay?'':P('M30.200 51.500h3.600v3.500h-3.600z','#fff','stroke="#c9b8aa" stroke-width=".6"'))+whisk(48);
+ }
+ if(K=='guinea'||K=='hamster'){
+  const g=K=='guinea';cy=39;rx=g?25:has('narrow')?19:22-(has('small')?2:0);ry=g?19:19;
+  back+=g?both(P('M12 28C3 25 1 33 5 39c4 3 9 0 10-5z',earC,st)):both(E(16,20,7,7.500,earC,st)+E(16,20.5,4,4.500,'#f0b0a8'));
+  if(has('drape'))back+=P('M8 34Q2 54 7 63H57Q62 54 56 34z',mix(a,'#ffffff',.15),st);
+  if(has('curl'))back+=puffs(32,39,25,18,18,5,a);
+  if(has('rosette'))front+=Ln('M24 20l-4-7M28 18l-1-8M33 18l1-8M37 19l4-8M41 21l6-6',m=='patches'?b:a,4);
+  mz=(g?'':both(E(18,46,8,7,mix(low,'#ffffff',.3))))+muzzle(47,g?11:8,g?8:6,E(32,43,2.6,1.9,'#d8586b'))+whisk(46);
+ }
+ if(K=='bird'){
+  cy=34;rx=has('tiny')?18:20;ry=rx+1;const bk=has('bb')?'#3a3638':has('gb')?'#a59a94':'#f0a23a';
+  back+=P('M10 70Q8 46 32 46T54 70z',has('white')?b:mix(a,'#2a1a10',.08),st);
+  if(has('crest'))back+=P('M25 18Q19 6 26 0 27 8 30 12 30 3 36 0 35 8 36 12 40 5 45 5 41 12 40 19z',has('bb')?b:a,st);
+  if(has('white'))mz+=both(E(22,36,8,9,'#fbf4ea'))+both(Ln('M16 38h8M17 42h7',a,1));
+  mz+=P('M25.500 38Q32 30 38.500 38 38 49 32 53 26 49 25.500 38z',bk,'stroke="#5a4636" stroke-width=".8"')+(yay?Ln('M27 47q5 4 10 0','#7a4a2a',1.2):Ln('M27.500 44q4.500 2 9 0','#7a5a3a',1))+E(30,38.5,.8,.8,'#3a2415')+E(34,38.5,.8,.8,'#3a2415');
+ }
+ if(K=='turtle'){
+  cy=44;rx=14.5;ry=13;back=P('M3 50C3 22 16 8 32 8S61 22 61 50z',b,`stroke="${mix(b,'#1a1208',.4)}" stroke-width="1.4"`)+Ln('M22 14 18 30 32 25 46 30 42 14M18 30 5 40M46 30 59 40M32 9v16',mix(b,'#1a1208',.35),1.6)+both(E(11,53,8,7,a,st));
+  mz=Ln(yay?'M24 49q8 8 16 0':'M25 50q7 4 14 0',mix(a,'#1a1208',.7),1.7)+E(30.5,43.5,.7,.7,dk)+E(33.5,43.5,.7,.7,dk)+(has('red')?both(P('M19 42q-3 3-1 7l3-2z','#d8392c')):'');
+ }
+ if(K=='lizard'){
+  cy=38;rx=has('wide')?24:21;ry=16;
+  if(has('spike'))back+=P('M8 34 2 40 8 43 3 50 11 50 9 58 18 55 20 63 27 58 32 64 37 58 44 63 46 55 55 58 53 50 61 50 56 43 62 40 56 34z',mix(a,'#3a2415',.25),st);
+  if(has('comb'))back+=P('M22 26 21 14 27 20 29 7 33 18 38 8 39 20 45 15 43 27z',b,st)+E(32,56,9,7,mix(a,'#1a2a10',.15),st);
+  if(has('lash'))front+=both(P('M14 27 8 20 17 22 15 15 23 21z',b,st));
+  mz=Ln(yay?'M17 44Q32 58 47 44':'M17 46Q32 52 47 46',mix(a,'#1a1208',.7),1.8)+E(30,40,.8,.8,dk)+E(34,40,.8,.8,dk);
+ }
+ let pat=fur();
+ if(K=='bird')pat=({face:E(32,29,17,18,b),open:both(E(22,34,8,9,b)),cheeks:both(E(18,41,4.500,4.500,b)),stripes:both(Ln('M12 24h11M12 29h8M12 41h8M13 46h8',b,1.8))+Ln('M26 16h12',b,1.8)})[m]||'';
+ if(K=='turtle')pat=m=='stripes'?both(Ln('M27 31v8M22 33v5M18 47h5',mix(b,'#f6e04a',.7),1.8)):m=='spots'?both(E(22,36,1.6,1.6,b)+E(27,34,1.4,1.4,b)+E(21,49,1.5,1.5,b)):'';
+ if(K=='lizard'&&m=='stripes')pat=both(Ln('M27 23v7M20 25v5M12 40h6M13 45h5',b,2.2));
+ const eg=K=='bird'?eyes(10.5,33,3.3):K=='turtle'?eyes(7,39.5,2.8):K=='lizard'?eyes(rx-7,32,4.2):K=='rabbit'?eyes(9.5,40,3.3):K=='guinea'?eyes(13,36,3.2):K=='hamster'?eyes(9,35,3.4):eyes(9,has('flat')?35:33,K=='cat'?3.9:has('small')||has('bat')?3.9:3.5);
+ const bod=tag?P('M13 80Q13 48 32 48T51 80z',a)+P('M17 56Q32 66 47 56L46 61Q32 70 18 61z','#d23c28')+E(32,66.5,3.8,3.8,tag):'';
+ return `<svg viewBox="0 0 64 ${tag?76:66}" aria-hidden="true">${bod}${back}<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath>${E(cx,cy,rx,ry,a,st)}<g clip-path="url(#${id})">${pat}</g>${mz}${eg}${front}</svg>`}
+
+const used=l=>{const t=(PETS[l.kind].b.find(b=>b[0]==l.breed)||['',''])[1];return l.mark!='solid'||l.kind=='turtle'||/crest bb|bb white|comb|lash/.test(t)||(l.kind=='dog'&&/drape/.test(t))};
+const tell=l=>{const c=used(l)&&l.c1!=l.c2?l.c1+' and '+l.c2.toLowerCase():l.c1;return `${PETS[l.kind].n}, ${l.breed}. ${c}, ${MARK[l.mark].toLowerCase()}, ${l.eye.toLowerCase()} eyes.`};
+const OLD={Biscuit:['dog','Beagle'],Olive:['cat','Domestic Shorthair'],Tank:['dog','Bulldog'],Juniper:['cat','Maine Coon'],Waffles:['dog','Corgi'],Pepper:['cat','Tuxedo'],Clover:['rabbit','Holland Lop'],Mango:['bird','Cockatiel']};
+const look=c=>c.look&&PETS[c.look.kind]?c.look:base(...(OLD[c.pet]||[c.kind||'dog']));
+const pic=c=>`<span class="pic">${pet(look(c),c.stage=='paid')}</span>`;
+const sample=()=>[
+mk(1,'Biscuit','Dana Holt','Harborline Pet','Ear infection',286.5,[1,1,0,1],'open',-1,'Dr. to finish visit notes.'),
+mk(2,'Olive','Marcus Reed','Maple Paw Cover','Swallowed a sock',1940,[1,1,1,1],'open',0,''),
+mk(3,'Tank','Priya Shah','Fieldstone Pet','Torn dewclaw',412,[1,1,1,1],'sent',-2,'Insurer said 5 to 7 business days.'),
+mk(4,'Juniper','Ellen Brooks','Harborline Pet','Dental extraction',1125,[0,1,1,1],'open',1,'Owner prefers text.'),
+mk(5,'Waffles','Tom Alvarez','Maple Paw Cover','Skin allergy visit',198,[1,1,1,1],'sent',4,''),
+mk(6,'Pepper','Grace Lin','Fieldstone Pet','Urinary blockage',2310,[1,1,1,1],'paid',-3,'Owner told it was paid.'),
+mk(7,'Clover','Nina Park','Fieldstone Pet','Overgrown teeth',240,[1,0,1,1],'open',2,''),
+mk(8,'Mango','Sam Ortiz','Harborline Pet','Wing check',165,[1,1,1,1],'sent',3,'')];
+let S={c:sample(),sel:1,tab:'All',q:''},past=[];
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.c)&&o.c.length)S={...S,c:o.c,sel:o.sel}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({c:S.c,sel:S.sel}))}catch(e){}};
+const st=c=>c.stage=='paid'?'Paid':c.stage=='sent'?'With insurer':c.docs.every(Boolean)?'Ready to send':'Missing papers';
+const due=c=>c.stage!='paid'&&c.due<=iso(0);
+const say=t=>{$('toast').textContent=t};
+const change=(f,t)=>{past.push(JSON.stringify({c:S.c,sel:S.sel}));past=past.slice(-30);f();save();draw();say(t)};
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch(e){say('Copy was blocked. Select the text and copy it by hand.')}};
+const cur=()=>S.c.find(c=>c.id==S.sel)||S.c[0];
+const next=c=>({'Missing papers':'Get the '+DOCS.filter((d,i)=>!c.docs[i]).join(' and ').toLowerCase()+'.','Ready to send':'Everything is here. Send it to '+c.ins+'.','With insurer':'Check the status with '+c.ins+'.','Paid':'All done. '+c.pet+' is taken care of.'})[st(c)];
+const msg=c=>{const f=c.owner.split(' ')[0],s=st(c);
+ if(s=='Missing papers'){
+  if(!c.docs[0]||!c.docs[3]){const own=[!c.docs[0]&&'the signed claim form',!c.docs[3]&&'proof of payment'].filter(Boolean).join(' and ');return `Hi ${f}, we're getting ${c.pet}'s insurance claim ready. We just need ${own} from you. You can reply here with a photo and we'll take care of the rest.`}
+  return `Hi team, ${c.pet}'s claim (${c.owner}) is waiting on the ${DOCS.filter((d,i)=>!c.docs[i]).join(' and ').toLowerCase()}. Could you send that over when you have a minute? I'll file it as soon as it's in.`}
+ if(s=='Ready to send')return `Hello, attached is the claim for ${c.pet}, owned by ${c.owner}, for ${c.why.toLowerCase()}. The invoice total is ${usd(c.amt)}. The claim form, invoice, medical notes and proof of payment are included. Please confirm you received it.`;
+ if(s=='With insurer')return `Hello, I'm following up on the claim for ${c.pet}, owned by ${c.owner}, for ${usd(c.amt)}. Could you tell me where it stands and whether you need anything else from the clinic?`;
+ return `Hi ${f}, good news. ${c.pet}'s insurance claim has been paid. Give ${c.pet} a treat from all of us.`};
+const weekly=()=>{const o=S.c.filter(c=>c.stage!='paid');return 'Claims update\n\n'+['Missing papers','Ready to send','With insurer','Paid'].map(k=>{const r=S.c.filter(c=>st(c)==k);return k+': '+r.length+(r.length?'\n'+r.map(c=>`- ${c.pet} (${c.owner}), ${usd(c.amt)}`).join('\n'):'')}).join('\n\n')+`\n\nTotal still open: ${usd(o.reduce((a,c)=>a+c.amt,0))}`};
+function list(){
+ const q=S.q.toLowerCase(),r=S.c.filter(c=>(S.tab=='All'||(S.tab=='Due now'?due(c):st(c)==S.tab))&&(c.pet+' '+c.owner+' '+c.ins).toLowerCase().includes(q)).sort((a,b)=>(a.stage=='paid')-(b.stage=='paid')||a.due.localeCompare(b.due));
+ $('list').innerHTML=r.map(c=>`<button class="row" data-id="${esc(c.id)}" aria-current="${c.id==cur().id}">${pic(c)}<b>${esc(c.pet)}</b><span>${usd(c.amt)}</span><small>${esc(c.owner)}, ${esc(c.ins)}</small><small class="${due(c)?'late':''}">${st(c)}${c.stage=='paid'?'':due(c)?', due now':', '+nice(c.due)}</small></button>`).join('')||'<p style="padding:20px 12px">No pets here. Try another filter.</p>'}
+function draw(){
+ const o=S.c.filter(c=>c.stage!='paid'),d=o.filter(due).length,c=cur(),s=st(c);
+ $('sum').textContent=`${d} ${d==1?'claim needs':'claims need'} attention today. ${usd(o.reduce((a,c)=>a+c.amt,0))} in invoices is still open.`;
+ $('tabs').innerHTML=['All','Due now','Missing papers','Ready to send','With insurer','Paid'].map(t=>`<button data-t="${t}" aria-pressed="${t==S.tab}">${t}</button>`).join('');
+ list();
+ $('one').innerHTML=`<div class="who">${pic(c)}<div><h2>${esc(c.pet)}</h2><p class="mut">${esc(c.why)}, ${usd(c.amt)}<br>Owner: ${esc(c.owner)}<br>${esc(tell(look(c)))}</p></div></div>
+<div class="act"><button data-a="edit">Edit pet and claim</button></div>
+<ol class="trail">${[['Papers in',s!='Missing papers'],['With insurer',c.stage!='open'],['Paid',c.stage=='paid']].map(([t,on])=>`<li class="${on?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg>${t}<span style="position:absolute;clip-path:inset(50%)">${on?' done':' not yet'}</span></li>`).join('')}</ol>
+<p class="next"><b>${s}.</b> ${esc(next(c))}${c.stage=='paid'?'':' Follow up '+nice(c.due)+'.'}</p>
+<div><h3>Papers for ${esc(c.ins)}</h3>${DOCS.map((t,i)=>`<label class="ck"><input type="checkbox" id="d${i}" data-d="${i}" ${c.docs[i]?'checked':''} ${c.stage=='open'?'':'disabled'}>${t}</label>`).join('')}</div>
+<div><h3>Message ready to copy</h3><p id="msg">${esc(msg(c))}</p><div class="act"><button data-a="copy">Copy message</button>${s=='Ready to send'?'<button class="go" data-a="sent">Mark as sent</button>':''}${s=='With insurer'?'<button class="go" data-a="paid">Mark as paid</button>':''}${c.stage=='paid'?'<button data-a="reopen">Reopen</button>':'<button data-a="chase">Followed up, check in 3 days</button>'}</div></div>
+<label class="f">Notes<textarea id="note" maxlength="1000">${esc(c.note)}</textarea></label>`;
+ $('undo').disabled=!past.length}
+$('pals').innerHTML=pet(base('dog','Beagle'),1,'#fff6ea')+pet(base('cat','Domestic Shorthair'),0,'#ffd35c');
+$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;S.sel=+b.dataset.id;save();draw();if(innerWidth<=680)$('one').scrollIntoView()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tab=b.dataset.t;draw()}};
+$('q').oninput=e=>{S.q=e.target.value;list()};
+$('one').onchange=e=>{const c=cur();if(e.target.dataset.d)change(()=>{c.docs[+e.target.dataset.d]=e.target.checked?1:0},'Papers updated.')};
+$('one').oninput=e=>{if(e.target.id=='note'){cur().note=e.target.value;save()}};
+$('one').onclick=e=>{const a=e.target.dataset.a,c=cur();if(!a)return;
+ if(a=='edit')edit(c);
+ if(a=='copy')copy(msg(c),'Message copied.');
+ if(a=='sent')change(()=>{c.stage='sent';c.due=iso(7)},c.pet+' is marked as sent. Check back in 7 days.');
+ if(a=='paid')change(()=>{c.stage='paid'},c.pet+' is marked as paid.');
+ if(a=='reopen')change(()=>{c.stage='sent';c.due=iso(0)},c.pet+' is open again.');
+ if(a=='chase')change(()=>{c.due=iso(3)},'Next check for '+c.pet+' is in 3 days.')};
+let editing=0;
+const val=i=>$('n-'+i).value.trim(),fill=(i,o,v)=>{$('n-'+i).innerHTML=o.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');if(v)$('n-'+i).value=v};
+const getLook=()=>Object.fromEntries(LK.map(k=>[k,val(k)]));
+const view=()=>{const l=getLook();$('n-c2').disabled=!used(l);$('pv').innerHTML=`<span class="pic">${pet(l,0)}</span><p>${esc(val('pet')||'Your pet')}<br><span class="mut">${esc(tell(l))}</span></p>`};
+const setLook=l=>{const k=PETS[l.kind],two=a=>a.map(x=>[x,x]);fill('kind',Object.entries(PETS).map(([i,p])=>[i,p.n]),l.kind);fill('breed',two(k.b.map(b=>b[0])),l.breed);fill('c1',two(k.cols),l.c1);fill('c2',two(k.cols),l.c2);fill('mark',k.marks.map(m=>[m,MARK[m]]),l.mark);fill('eye',two(Object.keys(EYES)),l.eye);view()};
+const show=(v,c)=>{editing=c?c.id:0;$('form').hidden=!v;$('ft').textContent=c?'Edit '+c.pet:'Add a claim';$('sv').textContent=c?'Save changes':'Save claim';if(!v)return;
+ $('form').reset();if(c)for(const i of['pet','owner','ins','why','amt'])$('n-'+i).value=c[i];setLook(c?look(c):base('dog'));$('form').scrollIntoView();$('n-pet').focus({preventScroll:true})};
+const edit=c=>show(true,c);
+$('add').onclick=()=>show($('form').hidden||editing>0);$('cancel').onclick=()=>show(false);
+$('n-kind').onchange=()=>setLook(base(val('kind')));$('n-breed').onchange=()=>setLook(base(val('kind'),val('breed')));
+for(const i of['c1','c2','mark','eye'])$('n-'+i).onchange=view;$('n-pet').oninput=view;
+$('form').onsubmit=e=>{e.preventDefault();const d={pet:val('pet'),owner:val('owner'),ins:val('ins'),why:val('why'),amt:+val('amt'),look:getLook()},c=S.c.find(c=>c.id==editing);
+ if(c)change(()=>Object.assign(c,d),d.pet+' is updated.');
+ else{const id=Math.max(0,...S.c.map(c=>c.id))+1;change(()=>{S.c.push({id,...d,docs:[0,0,0,0],stage:'open',due:iso(0),note:''});S.sel=id;S.tab='All';S.q=$('q').value=''},'Claim added for '+d.pet+'.')}
+ show(false);$('one').scrollIntoView({block:'nearest'})};
+setLook(base('dog'));
+$('undo').onclick=()=>{const p=past.pop();if(p){Object.assign(S,JSON.parse(p));save();draw();say('Undone.')}};
+$('reset').onclick=()=>change(()=>{S.c=sample();S.sel=1;S.tab='All'},'Demo reset. Undo brings your changes back.');
+$('week').onclick=()=>copy(weekly(),'Weekly summary copied.');
+draw();
+}
+</script></body></html>
